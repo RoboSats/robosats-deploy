@@ -117,15 +117,45 @@ services:
     command: python3 manage.py telegram_watcher
     network_mode: service:tor
 
-  celery:
+  # Dedicated Celery workers per task queue. On coordinator images without
+  # queue routing, every task is published to the default queue: the default
+  # worker then handles everything and the payments/notify workers stay idle,
+  # so this split is safe to roll out before upgrading ROBOSATS_TAG.
+  celery-payments:
     image: recksato/robosats:${ROBOSATS_TAG:-v0.6.0-alpha@sha256:8cc975ff5942a3fb2a09827b8eaafebea1c851eb3ecf9be1aaac1f238cfa9fc1}
-    container_name: cele${SUFFIX}
+    container_name: celepay${SUFFIX}
     restart: always
     env_file:
       - ${ROBOSATS_ENVS_FILE}
     environment:
       SKIP_COLLECT_STATIC: "true"
-    command: celery -A robosats worker --loglevel=WARNING
+    command: celery -A robosats worker -Q payments --concurrency=2 -n payments@%h --loglevel=WARNING
+    depends_on:
+      - redis
+    network_mode: service:tor
+
+  celery-notify:
+    image: recksato/robosats:${ROBOSATS_TAG:-v0.6.0-alpha@sha256:8cc975ff5942a3fb2a09827b8eaafebea1c851eb3ecf9be1aaac1f238cfa9fc1}
+    container_name: celeno${SUFFIX}
+    restart: always
+    env_file:
+      - ${ROBOSATS_ENVS_FILE}
+    environment:
+      SKIP_COLLECT_STATIC: "true"
+    command: celery -A robosats worker -Q notify --concurrency=2 --max-tasks-per-child=1 -n notify@%h --loglevel=WARNING
+    depends_on:
+      - redis
+    network_mode: service:tor
+
+  celery-default:
+    image: recksato/robosats:${ROBOSATS_TAG:-v0.6.0-alpha@sha256:8cc975ff5942a3fb2a09827b8eaafebea1c851eb3ecf9be1aaac1f238cfa9fc1}
+    container_name: celedef${SUFFIX}
+    restart: always
+    env_file:
+      - ${ROBOSATS_ENVS_FILE}
+    environment:
+      SKIP_COLLECT_STATIC: "true"
+    command: celery -A robosats worker -Q celery --concurrency=2 --max-tasks-per-child=4 -n default@%h --loglevel=WARNING
     depends_on:
       - redis
     network_mode: service:tor

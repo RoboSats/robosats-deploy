@@ -1,5 +1,7 @@
 # Docker Compose based orchestration for RoboSats Coordinator
-Dockerized RoboSats stack. Docker compose with services for nginx, redis, gunicorn, daphne, bitcoind, lnd/cln, back-up, celery, celery-beats and other tools.
+Dockerized RoboSats stack. Docker compose with services for nginx, redis, gunicorn, daphne, bitcoind, lnd/cln, back-up, dedicated celery workers (payments, notify and default queues), celery-beat and other tools.
+
+The single Celery worker was split into three dedicated workers so that user-controlled endpoints (pending webhooks, Nostr relays) can only stall the small `notify` queue and never delay LN payouts (`payments`) or beat housekeeping tasks (`default`). On coordinator images without queue routing, every task is published to the default queue and the payments/notify workers simply stay idle, so the split is safe to deploy before upgrading the coordinator image. The node data directory (`/lnd` or `/cln`) is mounted into the payments and default workers only; the notify worker never touches the lightning node.
 
 # Setup
 

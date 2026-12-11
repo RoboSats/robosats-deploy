@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: celery-worker
+  name: celery-payments-worker
   labels:
-    app: celery-worker
+    app: celery-payments-worker
 spec:
   selector:
     matchLabels:
-      app: celery-worker
+      app: celery-payments-worker
   replicas: 1
   strategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        app: celery-worker
+        app: celery-payments-worker
     spec:
       containers:
-        - name: celery-worker
+        - name: celery-payments-worker
           image: recksato/robosats:534e4c0
           # imagePullPolicy: IfNotPresent
           resources:
@@ -34,7 +34,7 @@ spec:
                 name: robosats-secret
             - secretRef:
                 name: postgres-secret # Using the Secret postgres-secret
-          command: ["celery", "-A", "robosats", "worker", "--loglevel=INFO"]
+          command: ["celery", "-A", "robosats", "worker", "-Q", "payments", "--concurrency=2", "-n", "payments@%h", "--loglevel=INFO"]
           # ports:
           #   - containerPort: 8000
       #     volumeMounts:

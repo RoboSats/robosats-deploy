@@ -107,7 +107,7 @@ mkctl exec -it lnd-0 -- lncli create
 - [ ] Bitcoind use onlynets Tor / I2P
 - [ ] Open I2P to other hosts
 - [ ] Run LND
-- [ ] Mount LND dir to gunicorn, celery-worker and follow invoices
+- [ ] Mount LND dir to gunicorn, celery-payments-worker, celery-default-worker and follow invoices (not needed by celery-notify-worker)
 
 - [ ] Learn configmaps (put variables into deployment for example: gunicorn number of workers... now hardcoded as 2)
 - [ ] Also study this: Kubernetes namespace kustomizations 

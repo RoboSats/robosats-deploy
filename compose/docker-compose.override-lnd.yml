@@ -77,7 +77,13 @@ services:
   follow-invoices:
     volumes:
       - ${LND_DATA}:/lnd
-  celery:
+  # The payments worker executes LN payouts (follow_send_payment, keysend
+  # donations) and the default worker runs compute_node_balance; both need
+  # access to the LND node. The notify worker never touches the node.
+  celery-payments:
+    volumes:
+      - ${LND_DATA}:/lnd
+  celery-default:
     volumes:
       - ${LND_DATA}:/lnd
   backup:

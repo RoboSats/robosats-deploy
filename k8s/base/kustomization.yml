@@ -30,7 +30,9 @@ resources:
   - command/clean-orders-deployment.yml
   - command/telegram-watcher-deployment.yml
   # Celery
-  - celery/worker-deployment.yml
+  - celery/payments-worker-deployment.yml
+  - celery/notify-worker-deployment.yml
+  - celery/default-worker-deployment.yml
   - celery/beat-deployment.yml
   # Nginx
   - nginx/static-pvc.yml
